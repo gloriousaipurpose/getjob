@@ -1,0 +1,43 @@
+# ===== EDIT THIS FILE: it is the only thing you need to change =====
+profile:
+  first_name: Shubham
+  last_name: Ghule
+  email: "shubham.sg.works@gmail.com"
+  phone: "+91 7738576025"
+  location: "Mumbai, India"
+  linkedin: ""
+  github: ""
+  portfolio: ""
+  resume_path: "./Shubham_Resume.pdf"
+  years_experience: "3"
+  notice_period: "30 days"
+  current_ctc: "4.2 LPA"
+  expected_ctc: "10+ LPA"
+resume_summary: "Backend & Generative AI Engineer | Applied Data Scientist | Forward Deployed Engineer (FDE) | Solutions Engineer (3+ yrs exp, Mumbai / Open to Remote Global). Backend & Cloud: Python, FastAPI, Flask, Frappe, REST, WebSocket, JWT/RBAC, Microservices, Event-Driven & Multi-Tenant Architecture, Kafka, Redis, PostgreSQL, MSSQL, ETL Pipelines, Azure, Azure Service Bus, Docker, AI-assisted React/Next.js. GenAI: OpenAI, Gemini, Hugging Face, Ollama, LangChain, CrewAI, RAG (FAISS, Chroma), AI Agents, Prompt Engineering, Fine-Tuning. Data Science & Applied ML: Pandas, NumPy, Scikit-learn, EDA, NLP, Anomaly Detection, Data Visualization, Model Evaluation. FDE & Solutions Delivery: customer-embedded discovery, rapid prototyping, API/system integration, production hardening. Built vessel ETL analytics pipeline, multi-restaurant platform architecture, compliance RAG & doc generator, Gemini legal contract generator, citation RAG chatbot, CrewAI multi-agent office bot, Kafka fleet anomaly detection, and analytics bot."
+answers:                           # extra form answers, matched by words in the question
+  "how did you hear": "Company website"
+  "languages": "English, Hindi, Gujarati, Marathi"
+  "education": "Bachelor of Business Management Studies (BMS), PVG College of Science and Technology (2024)"
+  # "sponsorship": "No"
+  # "relocate": "Yes"
+schedule: {enabled: true, every_hours: 5, run_on_start: true}
+telegram: {token: "", chat_id: "", min_score: 60}   # see README step 3
+   # free key: aistudio.google.com
+apply: {auto_submit: false, auto_min_score: 80, daily_cap: 10}      # keep false until you trust it
+search:
+  title_keywords: {forward deployed: 20, fde: 18, solutions engineer: 20, solution architect: 15, solutions architect: 15, applied data scientist: 20, data scientist: 18, applied scientist: 16, applied ml: 16, genai: 20, generative ai: 20, ai engineer: 20, ai developer: 18, llm: 15, rag: 15, backend: 15, python: 15, fastapi: 15, flask: 10, agent: 12, ml engineer: 15, machine learning: 14, nlp: 14, data engineer: 12, etl: 10, software engineer: 8}
+  titles_exclude: [director, vp, head of, principal, staff, intern, internship, fresher, manager, sales, recruiter, devops, frontend, ios, android, ".net", java developer, php]
+  companies_exclude: [quantasis, quantasis.com]
+  locations_include: [mumbai, navi mumbai, thane, maharashtra, india, remote, anywhere, worldwide, apac, asia, global]
+  locations_exclude: [us only, usa only, united states only, canada only, uk only, europe only, emea, latam]
+  max_years_required: 5
+  min_score: 30
+  queries: [python backend engineer, generative ai engineer, forward deployed engineer, solutions engineer ai, applied data scientist, ai engineer llm]
+skills: {python: 6, fastapi: 8, flask: 5, frappe: 4, langchain: 8, crewai: 7, rag: 8, "retrieval-augmented": 6, llm: 6, "ai agent": 7, multi-agent: 6, agentic: 5, openai: 5, gemini: 5, "hugging face": 4, ollama: 4, faiss: 5, chroma: 5, "prompt engineering": 4, "fine-tuning": 4, pandas: 5, numpy: 5, "scikit-learn": 5, sklearn: 4, nlp: 5, eda: 4, "anomaly detection": 5, "machine learning": 4, "data science": 4, "data visualization": 3, kafka: 6, redis: 4, postgresql: 5, postgres: 5, mssql: 4, sql: 3, etl: 5, websocket: 4, microservices: 4, "event-driven": 4, multi-tenant: 4, docker: 5, azure: 5, "azure service bus": 4, jwt: 3, rbac: 3, rest: 3, react: 3, "next.js": 3, "forward deployed": 5, "solutions engineer": 5, "customer-facing": 4}
+sources:
+  greenhouse: [turing, databricks]     # add company names from boards.greenhouse.io/<name>
+  lever: []                            # jobs.lever.co/<name>
+  ashby: [notion, Level-AI]            # jobs.ashbyhq.com/<name>
+  remotive: true
+  remoteok: true
+  jobspy: true                         # Indeed + Naukri for Mumbai/India

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Radar</title>
+<style>
+:root{--bg:#eef2f6;--ink:#14213d;--mute:#5b6b82;--card:#fff;--line:#d5dde8;--acc:#0e7c86;--hi:#1f9d55;--mid:#c98a00;--lo:#8896a8;--err:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--ink);color:#fff;padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;z-index:2}
+h1{font-size:20px;margin:0;font-weight:600}
+.sp{flex:1}
+.st{font-size:13px;opacity:.85}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.6;cursor:not-allowed}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.bar{padding:16px 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+main{padding:0 24px 40px;display:grid;gap:10px;max-width:980px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:8px;display:grid;grid-template-columns:72px 1fr;overflow:hidden}
+.sc{display:grid;place-items:center;font-size:26px;font-weight:600;color:#fff}
+.job h3{margin:0;font-size:16px}
+.in{padding:12px 16px}
+.m{color:var(--mute);font-size:13px}
+.why{margin:6px 0}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{padding:40px 0;color:var(--mute)}
+.err{padding:12px 16px;background:#fef3f2;border:1px solid #fecdca;color:var(--err);border-radius:8px}
+@media(max-width:560px){.job{grid-template-columns:52px 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Job Radar</h1>
+  <span class="st" id="status">Loading...</span>
+  <span class="sp"></span>
+  <button type="button" class="go" id="runBtn">Run search now</button>
+</header>
+<div class="bar" id="bar">
+  <div id="tabs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  <span class="sp"></span>
+  <label class="m">Min match <input id="minInput" type="number" value="40" min="0" max="100" style="width:64px"></label>
+  <input id="qInput" placeholder="Filter by skill or company">
+</div>
+<main id="main"><div class="empty">Loading jobs...</div></main>
+<script>
+const TABS = ["new", "shortlisted", "applied", "interview", "rejected", "ignored", "all"];
+const ACTIONS = [["shortlisted", "Shortlist"], ["applied", "Mark applied"], ["interview", "Interview"], ["rejected", "Rejected"], ["ignored", "Ignore"]];
+let jobs = [], st = {}, tab = "new", min = 40, q = "", lastErr = "";
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = text;
+  return n;
+};
+const api = async (p, o) => {
+  const r = await fetch("/api/" + p, o);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+};
+const when = t => {
+  if (!t) return "not yet";
+  const m = Math.round((t * 1000 - Date.now()) / 60000);
+  return m >= 0 ? `in ${Math.floor(m / 60)}h ${m % 60}m` : `${Math.floor(-m / 60)}h ${(-m) % 60}m ago`;
+};
+const col = s => s >= 70 ? "var(--hi)" : s >= 50 ? "var(--mid)" : "var(--lo)";
+
+function renderTabs() {
+  const wrap = document.getElementById("tabs");
+  wrap.replaceChildren(...TABS.map(t => {
+    const b = el("button", t === tab ? "on" : "", t);
+    b.type = "button";
+    b.onclick = () => { tab = t; renderTabs(); loadJobs(); };
+    return b;
+  }));
+}
+
+function renderStatus() {
+  document.getElementById("status").textContent = st.running
+    ? "Searching now..."
+    : `Last search ${when(st.last)} | next ${when(st.next)}`;
+  document.getElementById("runBtn").disabled = !!st.running;
+}
+
+function renderJobs() {
+  const main = document.getElementById("main");
+  if (lastErr) {
+    main.replaceChildren(el("div", "err", "Failed to load jobs: " + lastErr));
+    return;
+  }
+  const needle = q.trim().toLowerCase();
+  const shown = jobs.filter(j => ((j.title || "") + " " + (j.company || "") + " " + (j.matched || "") + " " + (j.location || "")).toLowerCase().includes(needle));
+  if (!shown.length) {
+    main.replaceChildren(el("div", "empty", "No jobs here yet. Press Run search now, or lower the minimum match."));
+    return;
+  }
+  const cards = shown.map(j => {
+    const art = el("article", "job");
+    const sc = el("div", "sc", String(Math.round(j.score || 0)));
+    sc.style.background = col(j.score || 0);
+    const body = el("div", "in");
+    body.appendChild(el("h3", "", j.title || "Untitled"));
+    body.appendChild(el("div", "m", `${j.company || ""} | ${j.location || "location not listed"} | ${j.source || ""}`));
+    if (j.reason) body.appendChild(el("div", "why", j.reason));
+    body.appendChild(el("div", "m", j.matched || ""));
+
+    const act = el("div", "act");
+    if (j.url && /^https?:\/\//i.test(j.url)) {
+      const a = document.createElement("a");
+      a.href = j.url;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      const openBtn = el("button", "", "Open posting");
+      openBtn.type = "button";
+      a.appendChild(openBtn);
+      act.appendChild(a);
+    }
+    const prep = el("button", "go", "Fill form for me");
+    prep.type = "button";
+    prep.onclick = () => actJob(j.id, "prepare");
+    act.appendChild(prep);
+
+    for (const [s, label] of ACTIONS) {
+      const b = el("button", "", label);
+      b.type = "button";
+      b.onclick = () => actJob(j.id, "status/" + s);
+      act.appendChild(b);
+    }
+    body.appendChild(act);
+    art.append(sc, body);
+    return art;
+  });
+  main.replaceChildren(...cards);
+}
+
+async function loadJobs() {
+  try {
+    const s = tab === "all" ? "" : encodeURIComponent(tab);
+    jobs = await api(`jobs?status=${s}&min_score=${encodeURIComponent(min)}`);
+    lastErr = "";
+  } catch (e) {
+    lastErr = e.message || String(e);
+  }
+  renderJobs();
+}
+
+async function loadState() {
+  try {
+    st = await api("state");
+    renderStatus();
+  } catch (_) {}
+}
+
+async function actJob(id, action) {
+  try {
+    await api(`jobs/${id}/${action}`, { method: "POST" });
+    await loadJobs();
+  } catch (e) {
+    lastErr = e.message || String(e);
+    renderJobs();
+  }
+}
+
+document.getElementById("runBtn").onclick = async () => {
+  st.running = true;
+  renderStatus();
+  try { await api("run", { method: "POST" }); } catch (_) {}
+  loadState();
+};
+document.getElementById("minInput").onchange = e => {
+  min = Number(e.target.value) || 0;
+  loadJobs();
+};
+document.getElementById("qInput").oninput = e => {
+  q = e.target.value;
+  renderJobs();
+};
+
+renderTabs();
+loadJobs();
+loadState();
+setInterval(() => { loadJobs(); loadState(); }, 5000);
+</script>
+</body>
+</html>
